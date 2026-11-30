@@ -22,7 +22,7 @@ When opened in Bambu Studio (or downloaded by a MakerWorld user):
 ## 2. Target Users & Workflow Integration
 - **MakerWorld Publisher (Primary User):** Selects any breed blank from the auto-discovered catalog (or sends a newly created blank directly from `blank-generator` via **"Send to 3MF Generator"**), types the sample text (e.g., `"Cleo"`), previews the plate in 3D, and downloads the editable `.3mf` file with a single click.
 - **Upstream Producer (`blank-generator` on `:8001`):** Includes a **"Send to 3MF Generator"** button (`/api/deploy-to-3mf-generator`) that exports both `<Breed>_Complete_Blank.stl` and `<Breed>_Lid.stl` into `bambu-3mf-generator/models/` and links to `http://localhost:8002`.
-- **Sibling Catalog (`base-engraver` & `blank-generator/output`):** Automatically scanned so all existing breed blanks and lids are immediately available without duplicating files.
+- **Sibling Catalog (`pet-urn-customizer` & `blank-generator/output`):** Automatically scanned so all existing breed blanks and lids are immediately available without duplicating files.
 
 ---
 
@@ -31,7 +31,7 @@ When opened in Bambu Studio (or downloaded by a MakerWorld user):
 ### 3.1 Auto-Discovery Catalog & Drag-and-Drop Upload
 - Automatically discovers `<Breed>_Complete_Blank.stl` and matching `<Breed>_Lid.stl` pairs across:
   1. `bambu-3mf-generator/models/` (files deployed from `blank-generator` or uploaded locally)
-  2. `base-engraver/` (all existing cat breed blanks and lids)
+  2. `pet-urn-customizer/` (all existing cat breed blanks and lids)
   3. `blank-generator/output/`
 - Supports manual drag-and-drop upload of custom Blank `.stl` and Lid `.stl` files via the browser UI.
 

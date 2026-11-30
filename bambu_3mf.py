@@ -44,7 +44,8 @@ WORKSPACE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = WORKSPACE_DIR / "models"
 ASSETS_DIR = WORKSPACE_DIR / "assets"
 CACHE_DIR = WORKSPACE_DIR / ".cache"
-BASE_ENGRAVER_DIR = WORKSPACE_DIR.parent / "base-engraver"
+PET_URN_CUSTOMIZER_DIR = WORKSPACE_DIR.parent / "pet-urn-customizer"
+BASE_ENGRAVER_DIR = PET_URN_CUSTOMIZER_DIR
 BLANK_GEN_OUTPUT_DIR = WORKSPACE_DIR.parent / "blank-generator" / "output"
 FONT_FILE = Path(r"C:\Windows\Fonts\arial.ttf")
 
@@ -1570,7 +1571,7 @@ class Bambu3mfEngine:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         self.search_dirs = search_dirs if search_dirs is not None else [
             MODELS_DIR,
-            BASE_ENGRAVER_DIR,
+            PET_URN_CUSTOMIZER_DIR,
             BLANK_GEN_OUTPUT_DIR,
         ]
         self._lock = threading.Lock()
@@ -1627,9 +1628,9 @@ class Bambu3mfEngine:
                 prefix = re.sub(r"_Complete_Blank$", "", blank_path.stem, flags=re.IGNORECASE)
                 lid_candidates = [
                     folder / f"{prefix}_Lid.stl",
-                    BASE_ENGRAVER_DIR / f"{prefix}_Lid.stl",
+                    PET_URN_CUSTOMIZER_DIR / f"{prefix}_Lid.stl",
                     MODELS_DIR / f"{prefix}_Lid.stl",
-                    BASE_ENGRAVER_DIR / "Scottish_Fold_Lid.stl",
+                    PET_URN_CUSTOMIZER_DIR / "Scottish_Fold_Lid.stl",
                 ]
                 lid_path = next((p for p in lid_candidates if p.is_file()), None)
                 if lid_path is None:

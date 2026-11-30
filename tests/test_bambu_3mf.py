@@ -454,10 +454,10 @@ class TestBambu3mfServerApi(unittest.TestCase):
             ms = zf.read("Metadata/model_settings.config").decode("utf-8")
             self.assertIn('text="Luna"', ms)
 
-        # Verify default engine discovers real breeds from base-engraver if present
+        # Verify default engine discovers real breeds from pet-urn-customizer if present
         real_eng = bambu_3mf.Bambu3mfEngine()
         real_cat = real_eng.scan_catalog()
-        if bambu_3mf.BASE_ENGRAVER_DIR.exists():
+        if bambu_3mf.PET_URN_CUSTOMIZER_DIR.exists():
             self.assertGreaterEqual(len(real_cat), 1)
 
 

@@ -8,7 +8,7 @@ Standalone local 3D web studio (`http://127.0.0.1:8002`) and CLI that creates **
   - `<Breed>_Complete_Blank.stl` (oriented facing the front of the build plate)
   - Editable **`text_shape`** negative part (`Arial`, `12.0 mm`, `Thickness 2.00 mm`, `Embedded depth 0.00 mm`, `Surround surface`, `Cut`) attached to the front of the circular base directly under the pet's face.
   - Pre-configured **Bambu Lab A1** print profile (`0.08mm Extra Fine @BBL A1`, `15%` Sparse Infill, `2` Wall Loops, `Textured PEI Plate`).
-- **Auto-Discovery Catalog:** Automatically finds all `<Breed>_Complete_Blank.stl` + `<Breed>_Lid.stl` pairs from `bambu-3mf-generator/models/`, `base-engraver/`, and `blank-generator/output/`, plus supports manual drag-and-drop STL uploads.
+- **Auto-Discovery Catalog:** Automatically finds all `<Breed>_Complete_Blank.stl` + `<Breed>_Lid.stl` pairs from `bambu-3mf-generator/models/`, `pet-urn-customizer/`, and `blank-generator/output/`, plus supports manual drag-and-drop STL uploads.
 - **Connected to `blank-generator`:** One-click **"Send to 3MF Generator"** button inside `blank-generator` deploys newly hollowed blanks and lids straight into `bambu-3mf-generator/models/`.
 - **Interactive 3D Build Plate Preview:** Live Three.js 256 × 256 mm Bambu Textured PEI Plate preview showing the Urn, Lid, and curved 3D `text_shape` before downloading.
 
