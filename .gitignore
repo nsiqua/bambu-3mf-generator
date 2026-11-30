@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.stl
+*.STL
+*.3mf
+*.3MF
+output/
+models/
+.cache/
+

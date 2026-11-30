@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pet Urn Bambu 3MF Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #14171c;
+    --panel: #1e2229;
+    --card: #171a20;
+    --deep: #101216;
+    --border: #2c313c;
+    --text: #e9ecef;
+    --muted: #98a0ab;
+    --bambu: #00ae42;
+    --bambu-hover: #00c44b;
+    --accent: #4f8cff;
+    --gold: #f59e0b;
+    --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: grid;
+    grid-template-columns: 410px 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+  aside {
+    background: var(--panel);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h1 { font-size: 18.5px; margin: 0; letter-spacing: -0.2px; }
+  .badge-bambu {
+    background: rgba(0, 174, 66, 0.16);
+    color: #3df07c;
+    border: 1px solid rgba(0, 174, 66, 0.4);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  p.sub { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    border-radius: 7px;
+    border: 1px solid #383e4c;
+    background: var(--deep);
+    color: var(--text);
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--bambu);
+  }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .box-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .drop-zone {
+    border: 1.5px dashed #414857;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--deep);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .drop-zone:hover, .drop-zone.drag {
+    border-color: var(--bambu);
+    background: rgba(0, 174, 66, 0.08);
+    color: var(--text);
+  }
+  .tree-card {
+    background: var(--deep);
+    border: 1px solid #262b35;
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-size: 12.2px;
+    line-height: 1.65;
+    font-family: Consolas, monospace;
+  }
+  .tree-card .obj-line { color: #d5d9e0; }
+  .tree-card .neg-line { color: var(--gold); font-weight: 600; }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .spec-pill {
+    background: var(--deep);
+    border: 1px solid #252a34;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+  }
+  .spec-pill span { color: var(--muted); display: block; font-size: 10.5px; }
+  .spec-pill strong { color: var(--text); font-weight: 600; }
+  button {
+    padding: 11px 14px;
+    font-size: 14px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+    background: #323844;
+    transition: background 0.15s, transform 0.05s;
+  }
+  button.bambu-btn {
+    background: var(--bambu);
+    color: #fff;
+    font-size: 14.5px;
+    padding: 13px 16px;
+    box-shadow: 0 3px 12px rgba(0, 174, 66, 0.25);
+  }
+  button.bambu-btn:hover:not(:disabled) { background: var(--bambu-hover); }
+  button.small { padding: 6px 10px; font-size: 12px; border-radius: 6px; font-weight: 600; }
+  button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: default; }
+  #status {
+    font-size: 12.5px;
+    min-height: 34px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  #status.ok { color: #3df07c; }
+  #status.err { color: var(--err); }
+  details {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card);
+    padding: 8px 12px;
+  }
+  summary {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  details[open] summary { color: var(--text); margin-bottom: 8px; }
+  main { position: relative; height: 100vh; }
+  #view { width: 100%; height: 100%; display: block; }
+  .toolbar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toolbar-group {
+    pointer-events: auto;
+    background: rgba(23, 26, 32, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(6px);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .note {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(16, 18, 22, 0.82);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <div class="brand-row">
+      <h1>Bambu 3MF Generator</h1>
+      <span class="badge-bambu">MakerWorld Ready</span>
+    </div>
+    <p class="sub">1-click editable Bambu Studio <strong>.3mf</strong> project generator with pre-positioned curved <strong>text_shape</strong> (`Surround surface` + `Cut`).</p>
+  </div>
+
+  <div class="box">
+    <div class="box-title">
+      <span>1. Select Pet Urn Blank &amp; Lid</span>
+      <span id="catalogBadge" style="font-size:11px; color:var(--muted);">Loading…</span>
+    </div>
+    <div>
+      <label for="breedSelect">Discovered Breed Blanks (`base-engraver` &amp; `blank-generator`)</label>
+      <select id="breedSelect"></select>
+    </div>
+    <div class="row2">
+      <div class="drop-zone" id="dropBlank">
+        <span id="dropBlankLabel">Upload <strong>Blank .stl</strong></span>
+      </div>
+      <div class="drop-zone" id="dropLid">
+        <span id="dropLidLabel">Upload <strong>Lid .stl</strong></span>
+      </div>
+    </div>
+    <input type="file" id="fileBlank" accept=".stl,.STL" hidden>
+    <input type="file" id="fileLid" accept=".stl,.STL" hidden>
+  </div>
+
+  <div class="box">
+    <div class="box-title">
+      <span>2. Breed Typical Weight &amp; Useful Ash Capacity</span>
+      <span id="scaleBadge" style="font-size:11px; color:#3df07c;">44 mL/kg</span>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="targetWeightKg">Target Pet Weight (kg)</label>
+        <input type="number" id="targetWeightKg" min="0.5" max="40.0" step="0.1" placeholder="Auto (Breed Typical)">
+      </div>
+      <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+        <button type="button" class="small" id="resetWeightBtn" style="height:35px;">Use Breed Typical</button>
+      </div>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-pill">
+        <span>Pet Weight (EU / US)</span>
+        <strong id="weightReadout">— kg • — lbs</strong>
+      </div>
+      <div class="spec-pill">
+        <span>Useful Ash Capacity</span>
+        <strong id="capReadout">— mL • — fl oz</strong>
+      </div>
+      <div class="spec-pill">
+        <span>Unscaled Blank Volume</span>
+        <strong id="unscaledCapReadout">— mL (100%)</strong>
+      </div>
+      <div class="spec-pill">
+        <span>Conforming 3D Scale</span>
+        <strong id="scaleReadout">100.0%</strong>
+      </div>
+    </div>
+    <div style="font-size:11px; color:var(--muted); word-break:break-all; line-height:1.35;">
+      Export file: <strong id="exportFileReadout" style="color:var(--text);">—.3mf</strong>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-title">
+      <span>3. Sample Text (`text_shape`)</span>
+      <span style="font-size:11px; color:#3df07c;">Ta Gizmo Editable</span>
+    </div>
+    <div>
+      <label for="sampleText">Input text (shown in Bambu Studio `Ta` tool)</label>
+      <input type="text" id="sampleText" value="Cleo" maxlength="20" placeholder="Cleo">
+    </div>
+    <div class="spec-grid">
+      <div class="spec-pill"><span>Font / Size</span><strong id="fontReadout">Arial • 12.0 mm</strong></div>
+      <div class="spec-pill"><span>Thickness / Depth</span><strong>2.00 mm • 0.00 mm</strong></div>
+      <div class="spec-pill"><span>Projection Mode</span><strong>Surround surface</strong></div>
+      <div class="spec-pill"><span>Operation</span><strong>Cut (Negative Part)</strong></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-title">
+      <span>4. Bambu Studio Plate 1 Hierarchy</span>
+      <span style="font-size:11px; color:var(--muted);">15% Infill • 2 Walls</span>
+    </div>
+    <div class="tree-card">
+      <div class="obj-line">▾ Plate 1 (Bambu Textured PEI Plate)</div>
+      <div class="obj-line" id="treeLid">&nbsp;&nbsp;▪ Scottish_Fold_Lid.stl</div>
+      <div class="obj-line" id="treeBlank">&nbsp;&nbsp;▾ Scottish_Fold_Complete_Blank.stl</div>
+      <div class="obj-line" id="treeBlankPart">&nbsp;&nbsp;&nbsp;&nbsp;⊞ Scottish_Fold_Complete_Blank.stl</div>
+      <div class="neg-line" id="treeTextPart">&nbsp;&nbsp;&nbsp;&nbsp;⊟ text_shape ("Cleo")</div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Optional Text Shape Overrides</summary>
+    <div class="row2" style="margin-top:6px;">
+      <div>
+        <label for="fontSizeMm">Font Size (mm)</label>
+        <input type="number" id="fontSizeMm" value="12.0" min="4.0" max="20.0" step="0.5">
+      </div>
+      <div>
+        <label for="thicknessMm">Thickness (mm)</label>
+        <input type="number" id="thicknessMm" value="2.0" min="0.5" max="8.0" step="0.25">
+      </div>
+    </div>
+  </details>
+
+  <button class="bambu-btn" id="generateBtn">Generate Editable Bambu .3mf</button>
+  <button type="button" onclick="window.open('http://localhost:8003','_blank')" style="background:#1e222b; border:1px solid #3b82f6; color:#93c5fd;">Open Bulk 3MF Batch Studio (:8003) →</button>
+  <div id="status">Initializing 3D build plate preview…</div>
+</aside>
+
+<main>
+  <canvas id="view"></canvas>
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <span style="font-size:12px; color:var(--muted); margin-right:4px;">Camera:</span>
+      <button class="small" id="camFrontBtn">Front (Text Shape)</button>
+      <button class="small" id="camIsoBtn">3/4 Plate View</button>
+      <button class="small" id="camTopBtn">Top Plate</button>
+    </div>
+    <div class="toolbar-group" style="font-size:12px; color:var(--muted); gap:12px; padding:6px 12px;">
+      <span><i class="legend-dot" style="background:#c4c9d2;"></i> Urn Blank</span>
+      <span><i class="legend-dot" style="background:#94a3b8;"></i> Screw Lid</span>
+      <span><i class="legend-dot" style="background:#f59e0b;"></i> Editable <code>text_shape</code> (Cut)</span>
+    </div>
+  </div>
+  <div class="note">Bambu Textured PEI Plate (256 × 256 mm) • Front (-Y) faces bottom-left</div>
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const breedSelect = document.getElementById("breedSelect");
+const sampleTextInput = document.getElementById("sampleText");
+const targetWeightInput = document.getElementById("targetWeightKg");
+const resetWeightBtn = document.getElementById("resetWeightBtn");
+const fontSizeInput = document.getElementById("fontSizeMm");
+const thicknessInput = document.getElementById("thicknessMm");
+const generateBtn = document.getElementById("generateBtn");
+const statusEl = document.getElementById("status");
+const catalogBadge = document.getElementById("catalogBadge");
+const treeLid = document.getElementById("treeLid");
+const treeBlank = document.getElementById("treeBlank");
+const treeBlankPart = document.getElementById("treeBlankPart");
+const treeTextPart = document.getElementById("treeTextPart");
+const weightReadout = document.getElementById("weightReadout");
+const capReadout = document.getElementById("capReadout");
+const unscaledCapReadout = document.getElementById("unscaledCapReadout");
+const scaleReadout = document.getElementById("scaleReadout");
+const exportFileReadout = document.getElementById("exportFileReadout");
+const fontReadout = document.getElementById("fontReadout");
+
+function setStatus(msg, cls = "") {
+  statusEl.textContent = msg;
+  statusEl.className = cls;
+}
+
+// ---------------- Three.js Z-Up Bambu Build Plate Setup ----------------
+const canvas = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14171c);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000);
+camera.up.set(0, 0, 1);
+camera.position.set(20, -245, 135);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(15, -5, 55);
+controls.enableDamping = true;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x262b36, 0.95));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+keyLight.position.set(120, -190, 220);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0x9ab8ff, 0.45);
+fillLight.position.set(-160, 140, 110);
+scene.add(fillLight);
+
+// 256 x 256 mm Bambu Textured PEI Plate
+const plateGroup = new THREE.Group();
+const plateGeo = new THREE.PlaneGeometry(256, 256);
+const plateMat = new THREE.MeshStandardMaterial({
+  color: 0x22262e,
+  roughness: 0.85,
+  metalness: 0.15,
+  side: THREE.DoubleSide,
+});
+const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+plateMesh.position.z = -0.15;
+plateGroup.add(plateMesh);
+
+const grid = new THREE.GridHelper(256, 16, 0x00ae42, 0x353b47);
+grid.rotation.x = Math.PI / 2;
+grid.position.z = 0;
+plateGroup.add(grid);
+scene.add(plateGroup);
+
+const modelGroup = new THREE.Group();
+scene.add(modelGroup);
+
+const matUrn = new THREE.MeshStandardMaterial({ color: 0xc8cdd6, roughness: 0.42, metalness: 0.06 });
+const matLid = new THREE.MeshStandardMaterial({ color: 0x9aa5b4, roughness: 0.48, metalness: 0.08 });
+const matText = new THREE.MeshStandardMaterial({
+  color: 0xf59e0b,
+  emissive: 0x5a3400,
+  roughness: 0.25,
+  metalness: 0.1,
+});
+
+function parseTaggedStl(buffer) {
+  const view = new DataView(buffer);
+  const nTris = view.getUint32(80, true);
+  const buckets = { 1: [], 2: [], 3: [] };
+  let off = 84;
+  for (let i = 0; i < nTris; i++) {
+    const nx = view.getFloat32(off, true);
+    const ny = view.getFloat32(off + 4, true);
+    const nz = view.getFloat32(off + 8, true);
+    const tag = view.getUint16(off + 48, true) || 1;
+    const arr = buckets[tag] || buckets[1];
+    for (let v = 0; v < 3; v++) {
+      const vo = off + 12 + v * 12;
+      arr.push(
+        view.getFloat32(vo, true),
+        view.getFloat32(vo + 4, true),
+        view.getFloat32(vo + 8, true),
+        nx, ny, nz
+      );
+    }
+    off += 50;
+  }
+  const out = {};
+  for (const [tag, data] of Object.entries(buckets)) {
+    if (!data.length) continue;
+    const count = data.length / 6;
+    const pos = new Float32Array(count * 3);
+    const norm = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = data[i * 6];
+      pos[i * 3 + 1] = data[i * 6 + 1];
+      pos[i * 3 + 2] = data[i * 6 + 2];
+      norm[i * 3] = data[i * 6 + 3];
+      norm[i * 3 + 1] = data[i * 6 + 4];
+      norm[i * 3 + 2] = data[i * 6 + 5];
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(norm, 3));
+    out[tag] = geo;
+  }
+  return out;
+}
+
+function clearModelGroup() {
+  while (modelGroup.children.length) {
+    const m = modelGroup.children.pop();
+    if (m.geometry) m.geometry.dispose();
+  }
+}
+
+let previewTimer = null;
+let previewSeq = 0;
+
+function getTargetWeightValue() {
+  const w = parseFloat(targetWeightInput.value);
+  return Number.isFinite(w) && w > 0 ? w : null;
+}
+
+function updateSizingReadoutsFromHeaders(hdrs) {
+  const wKg = parseFloat(hdrs.get("X-Weight-Kg") || "0");
+  const wLbs = parseFloat(hdrs.get("X-Weight-Lbs") || "0");
+  const typKg = parseFloat(hdrs.get("X-Typical-Weight-Kg") || "0");
+  const typLbs = parseFloat(hdrs.get("X-Typical-Weight-Lbs") || "0");
+  const capMl = parseFloat(hdrs.get("X-Capacity-Ml") || "0");
+  const capOz = parseFloat(hdrs.get("X-Capacity-Oz") || "0");
+  const unCapMl = parseFloat(hdrs.get("X-Unscaled-Capacity-Ml") || "0");
+  const unCapOz = parseFloat(hdrs.get("X-Unscaled-Capacity-Oz") || "0");
+  const scalePct = parseFloat(hdrs.get("X-Scale-Percent") || "100");
+  const effFont = parseFloat(hdrs.get("X-Font-Size-Mm") || fontSizeInput.value || "12");
+  const outFile = decodeURIComponent(hdrs.get("X-Output-Filename") || "Pet_Urn.3mf");
+
+  if (wKg > 0) {
+    weightReadout.textContent = `${wKg} kg • ${wLbs} lbs`;
+    targetWeightInput.placeholder = `Typical: ${typKg} kg (${typLbs} lbs)`;
+  }
+  if (capMl > 0) {
+    capReadout.textContent = `${capMl} mL • ${capOz} fl oz`;
+  }
+  if (unCapMl > 0) {
+    unscaledCapReadout.textContent = `${unCapMl} mL • ${unCapOz} fl oz`;
+  }
+  scaleReadout.textContent = `${scalePct.toFixed(1)}%`;
+  exportFileReadout.textContent = outFile;
+  fontReadout.textContent = `Arial • ${effFont} mm`;
+}
+
+async function refreshPreview() {
+  const seq = ++previewSeq;
+  const breedId = breedSelect.value || "scottish_fold";
+  const sampleText = sampleTextInput.value.trim() || "Cleo";
+  const fontSizeMm = parseFloat(fontSizeInput.value) || 12.0;
+  const thicknessMm = parseFloat(thicknessInput.value) || 2.0;
+  const targetWeightKg = getTargetWeightValue();
+
+  treeTextPart.textContent = `\u00A0\u00A0\u00A0\u00A0⊟ text_shape ("${sampleText}")`;
+  setStatus(`Updating 3D plate preview for "${sampleText}"…`);
+
+  try {
+    const resp = await fetch("/api/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ breedId, sampleText, fontSizeMm, thicknessMm, targetWeightKg }),
+    });
+    if (seq !== previewSeq) return;
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ error: "Preview error" }));
+      setStatus(err.error || "Preview failed", "err");
+      return;
+    }
+    const blankName = decodeURIComponent(resp.headers.get("X-Blank-Filename") || "Complete_Blank.stl");
+    const lidName = decodeURIComponent(resp.headers.get("X-Lid-Filename") || "Lid.stl");
+    treeLid.textContent = `\u00A0\u00A0▪ ${lidName}`;
+    treeBlank.textContent = `\u00A0\u00A0▾ ${blankName}`;
+    treeBlankPart.textContent = `\u00A0\u00A0\u00A0\u00A0⊞ ${blankName}`;
+    updateSizingReadoutsFromHeaders(resp.headers);
+
+    const buf = await resp.arrayBuffer();
+    if (seq !== previewSeq) return;
+    const geos = parseTaggedStl(buf);
+    clearModelGroup();
+    if (geos[1]) modelGroup.add(new THREE.Mesh(geos[1], matUrn));
+    if (geos[2]) modelGroup.add(new THREE.Mesh(geos[2], matLid));
+    if (geos[3]) modelGroup.add(new THREE.Mesh(geos[3], matText));
+    const outFile = decodeURIComponent(resp.headers.get("X-Output-Filename") || blankName);
+    setStatus(`Ready: ${outFile} with editable text_shape "${sampleText}".`, "ok");
+  } catch (e) {
+    if (seq === previewSeq) setStatus(`Preview failed: ${e.message}`, "err");
+  }
+}
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(refreshPreview, 240);
+}
+
+async function loadCatalog(selectId = null) {
+  try {
+    const resp = await fetch("/api/catalog");
+    if (!resp.ok) throw new Error("Failed to load breed catalog.");
+    const data = await resp.json();
+    const items = data.items || [];
+    catalogBadge.textContent = `${items.length} breed pairs`;
+    breedSelect.innerHTML = "";
+    for (const item of items) {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      const wKg = item.typicalWeightKg || 4.5;
+      const wLbs = item.typicalWeightLbs || 9.9;
+      const capMl = item.capacityMl || 198;
+      const capOz = item.capacityOz || 6.7;
+      opt.textContent = `${item.label} — ${wKg}kg/${wLbs}lbs (${capMl}mL/${capOz}floz)`;
+      breedSelect.appendChild(opt);
+    }
+    const upOpt = document.createElement("option");
+    upOpt.value = "uploaded";
+    upOpt.textContent = "Custom Uploaded Blank + Lid (.stl)";
+    breedSelect.appendChild(upOpt);
+
+    if (items.length === 0) {
+      breedSelect.value = "uploaded";
+      setStatus("No catalog blanks found on disk yet. Upload a Blank + Lid STL above.", "");
+      return;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const queryBreed = selectId || urlParams.get("breed");
+    if (queryBreed && [...breedSelect.options].some(o => o.value === queryBreed)) {
+      breedSelect.value = queryBreed;
+    } else if ([...breedSelect.options].some(o => o.value === "scottish_fold")) {
+      breedSelect.value = "scottish_fold";
+    } else {
+      breedSelect.value = items[0].id;
+    }
+    await refreshPreview();
+  } catch (e) {
+    setStatus(`Could not load catalog: ${e.message}`, "err");
+  }
+}
+
+async function uploadStl(role, file) {
+  if (!file) return;
+  setStatus(`Uploading ${file.name} (${role})…`);
+  try {
+    const buf = await file.arrayBuffer();
+    const resp = await fetch(`/api/upload?role=${role}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "X-Filename": encodeURIComponent(file.name),
+      },
+      body: buf,
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      setStatus(data.error || "Upload failed", "err");
+      return;
+    }
+    const labelEl = document.getElementById(role === "blank" ? "dropBlankLabel" : "dropLidLabel");
+    if (labelEl) {
+      labelEl.textContent = `${data.filename} (${data.tris.toLocaleString()} tris)`;
+    }
+    breedSelect.value = "uploaded";
+    targetWeightInput.value = "";
+    setStatus(`Uploaded ${data.filename} (${data.tris.toLocaleString()} tris).`, "ok");
+    await refreshPreview();
+  } catch (e) {
+    setStatus(`Upload error: ${e.message}`, "err");
+  }
+}
+
+function wireDropZone(zoneId, inputId, role) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  zone.addEventListener("click", () => {
+    input.value = "";
+    input.click();
+  });
+  input.addEventListener("change", () => {
+    const f = input.files && input.files[0];
+    input.value = "";
+    if (f) uploadStl(role, f);
+  });
+  zone.addEventListener("dragover", e => {
+    e.preventDefault();
+    zone.classList.add("drag");
+  });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag"));
+  zone.addEventListener("drop", e => {
+    e.preventDefault();
+    zone.classList.remove("drag");
+    if (e.dataTransfer.files[0]) uploadStl(role, e.dataTransfer.files[0]);
+  });
+}
+
+wireDropZone("dropBlank", "fileBlank", "blank");
+wireDropZone("dropLid", "fileLid", "lid");
+
+breedSelect.addEventListener("change", () => {
+  targetWeightInput.value = "";
+  refreshPreview();
+});
+targetWeightInput.addEventListener("change", refreshPreview);
+resetWeightBtn.addEventListener("click", () => {
+  targetWeightInput.value = "";
+  refreshPreview();
+});
+sampleTextInput.addEventListener("input", schedulePreview);
+fontSizeInput.addEventListener("change", refreshPreview);
+thicknessInput.addEventListener("change", refreshPreview);
+
+generateBtn.addEventListener("click", async () => {
+  const breedId = breedSelect.value || "scottish_fold";
+  const sampleText = sampleTextInput.value.trim();
+  if (!sampleText) {
+    setStatus("Please enter sample text before generating the .3mf file.", "err");
+    return;
+  }
+  const fontSizeMm = parseFloat(fontSizeInput.value) || 12.0;
+  const thicknessMm = parseFloat(thicknessInput.value) || 2.0;
+  const targetWeightKg = getTargetWeightValue();
+
+  generateBtn.disabled = true;
+  const t0 = performance.now();
+  setStatus(`Packaging editable Bambu .3mf for "${sampleText}"…`);
+  try {
+    const resp = await fetch("/api/generate-3mf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ breedId, sampleText, fontSizeMm, thicknessMm, targetWeightKg }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ error: "Generation failed" }));
+      setStatus(err.error || "3MF generation failed", "err");
+      return;
+    }
+    const fname = decodeURIComponent(resp.headers.get("X-Output-Filename") || "Pet_Urn_Complete_Blank_and_Lid.3mf");
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+    setStatus(`Downloaded ${fname} (${(blob.size / 1e6).toFixed(1)} MB) in ${elapsed}s!`, "ok");
+  } catch (e) {
+    setStatus(`Error generating .3mf: ${e.message}`, "err");
+  } finally {
+    generateBtn.disabled = false;
+  }
+});
+
+// Camera Presets
+document.getElementById("camFrontBtn").addEventListener("click", () => {
+  camera.position.set(40, -185, 38);
+  controls.target.set(40, -8, 22);
+  controls.update();
+});
+document.getElementById("camIsoBtn").addEventListener("click", () => {
+  camera.position.set(-45, -245, 145);
+  controls.target.set(10, -5, 50);
+  controls.update();
+});
+document.getElementById("camTopBtn").addEventListener("click", () => {
+  camera.position.set(0, -1, 340);
+  controls.target.set(0, 0, 0);
+  controls.update();
+});
+
+function onResize() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", onResize);
+onResize();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+loadCatalog();
+</script>
+</body>
+</html>
