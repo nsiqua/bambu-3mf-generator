@@ -242,6 +242,25 @@ class TestBambu3mfCore(unittest.TestCase):
         self.assertAlmostEqual(mc["typical_weight_lbs"], 16.5, places=1)
         self.assertAlmostEqual(mc["typical_capacity_ml"], 330.0, places=1)
 
+        rott = bambu_3mf.lookup_breed_typical_weight("rottweiler")
+        self.assertAlmostEqual(rott["typical_weight_kg"], 48.0)
+        dach = bambu_3mf.lookup_breed_typical_weight("dachshund")
+        self.assertAlmostEqual(dach["typical_weight_kg"], 9.5)
+        poodle = bambu_3mf.lookup_breed_typical_weight("poodle")
+        self.assertAlmostEqual(poodle["typical_weight_kg"], 23.0)
+        mini_poodle = bambu_3mf.lookup_breed_typical_weight("miniature_poodle")
+        self.assertAlmostEqual(mini_poodle["typical_weight_kg"], 6.8)
+
+        # Verify large-dog 75 kg upper bound succeeds in compute_breed_sizing
+        sizing_big = bambu_3mf.compute_breed_sizing(150.0, "rottweiler", target_weight_kg=75.0)
+        self.assertAlmostEqual(sizing_big["capacity_ml"], 75.0 * 44.0, places=1)
+
+        # Verify _detect_blank_base_tris respects explicit header and legacy/upgraded counts
+        self.assertEqual(
+            bambu_3mf._detect_blank_base_tris(self.blank_rec, {"body_tris": 100, "base_tris": 50}),
+            50,
+        )
+
         sizing = bambu_3mf.compute_breed_sizing(507.7, "scottish_fold")
         expected_scale = (198.0 / 507.7) ** (1.0 / 3.0)
         self.assertAlmostEqual(sizing["scale_factor"], expected_scale, places=4)

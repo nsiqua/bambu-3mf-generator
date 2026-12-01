@@ -59,7 +59,9 @@ DEFAULT_EMBED_DEPTH_MM = 0.0
 DEFAULT_BASE_RADIUS_MM = 49.679435
 DEFAULT_BASE_MID_Z_MM = 6.037605
 DEFAULT_BASE_HEIGHT_MM = 11.8025
-DEFAULT_BASE_TRIS = 3679726
+DEFAULT_BASE_TRIS = 3684056
+LEGACY_BASE_TRIS = 3679726
+KNOWN_BASE_TRIS: tuple[int, ...] = (DEFAULT_BASE_TRIS, LEGACY_BASE_TRIS)
 MAX_TEXT_CHARS = 20
 DEFLATE_LEVEL = 6
 PARALLEL_WORKERS = min(8, max(2, os.cpu_count() or 4))
@@ -70,25 +72,29 @@ ML_PER_KG = 44.0
 ML_PER_FL_OZ = 29.5735
 KG_TO_LBS = 2.20462
 MIN_WEIGHT_KG = 0.5
-MAX_WEIGHT_KG = 40.0
+MAX_WEIGHT_KG = 75.0
 DEFAULT_WEIGHT_KG = 4.5
 
 # Typical adult body weight (kg) and normal adult range (min_kg, max_kg) by pet breed
 BREED_TYPICAL_WEIGHTS: dict[str, dict[str, Any]] = {
+    # 15 Catalog Cat Breeds + aliases
     "scottish_fold": {"typical_kg": 4.5, "range_kg": (3.0, 6.0), "breed_label": "Scottish Fold"},
-    "domestic_shorthair": {"typical_kg": 4.5, "range_kg": (3.5, 5.5), "breed_label": "Domestic Shorthair"},
-    "cat": {"typical_kg": 4.5, "range_kg": (3.5, 5.5), "breed_label": "Domestic Shorthair"},
-    "siberian": {"typical_kg": 6.0, "range_kg": (4.5, 8.0), "breed_label": "Siberian"},
-    "sphynx": {"typical_kg": 4.0, "range_kg": (3.0, 5.0), "breed_label": "Sphynx"},
-    "bengal": {"typical_kg": 5.0, "range_kg": (3.6, 6.8), "breed_label": "Bengal"},
-    "siamese": {"typical_kg": 4.0, "range_kg": (3.0, 5.0), "breed_label": "Siamese"},
-    "norwegian": {"typical_kg": 6.5, "range_kg": (4.5, 8.0), "breed_label": "Norwegian Forest"},
-    "norwegian_forest": {"typical_kg": 6.5, "range_kg": (4.5, 8.0), "breed_label": "Norwegian Forest"},
-    "maine_coon": {"typical_kg": 7.5, "range_kg": (5.5, 10.0), "breed_label": "Maine Coon"},
+    "domestic_shorthair": {"typical_kg": 4.5, "range_kg": (3.6, 5.5), "breed_label": "Domestic Shorthair"},
+    "shorthair": {"typical_kg": 4.5, "range_kg": (3.6, 5.5), "breed_label": "Domestic Shorthair"},
+    "cat": {"typical_kg": 4.5, "range_kg": (3.6, 5.5), "breed_label": "Domestic Shorthair"},
+    "longhair": {"typical_kg": 4.8, "range_kg": (3.6, 5.5), "breed_label": "Domestic Longhair"},
+    "domestic_longhair": {"typical_kg": 4.8, "range_kg": (3.6, 5.5), "breed_label": "Domestic Longhair"},
+    "siberian": {"typical_kg": 6.0, "range_kg": (4.0, 8.0), "breed_label": "Siberian"},
+    "sphynx": {"typical_kg": 4.1, "range_kg": (2.7, 5.5), "breed_label": "Sphynx"},
+    "bengal": {"typical_kg": 5.2, "range_kg": (3.6, 6.8), "breed_label": "Bengal"},
+    "siamese": {"typical_kg": 3.8, "range_kg": (2.7, 4.5), "breed_label": "Siamese"},
+    "norwegian": {"typical_kg": 6.2, "range_kg": (4.0, 8.0), "breed_label": "Norwegian Forest"},
+    "norwegian_forest": {"typical_kg": 6.2, "range_kg": (4.0, 8.0), "breed_label": "Norwegian Forest"},
+    "maine_coon": {"typical_kg": 7.5, "range_kg": (5.0, 10.0), "breed_label": "Maine Coon"},
     "persian": {"typical_kg": 4.5, "range_kg": (3.2, 5.5), "breed_label": "Persian"},
-    "ragdoll": {"typical_kg": 6.8, "range_kg": (4.5, 9.0), "breed_label": "Ragdoll"},
-    "british_shorthair": {"typical_kg": 5.5, "range_kg": (4.0, 7.7), "breed_label": "British Shorthair"},
-    "abyssinian": {"typical_kg": 4.0, "range_kg": (2.7, 5.0), "breed_label": "Abyssinian"},
+    "ragdoll": {"typical_kg": 6.8, "range_kg": (4.5, 9.1), "breed_label": "Ragdoll"},
+    "british_shorthair": {"typical_kg": 5.5, "range_kg": (3.6, 7.7), "breed_label": "British Shorthair"},
+    "abyssinian": {"typical_kg": 3.8, "range_kg": (2.7, 4.5), "breed_label": "Abyssinian"},
     "birman": {"typical_kg": 4.8, "range_kg": (3.5, 6.5), "breed_label": "Birman"},
     "russian_blue": {"typical_kg": 4.5, "range_kg": (3.5, 5.5), "breed_label": "Russian Blue"},
     "oriental_shorthair": {"typical_kg": 4.0, "range_kg": (3.0, 5.0), "breed_label": "Oriental Shorthair"},
@@ -96,7 +102,7 @@ BREED_TYPICAL_WEIGHTS: dict[str, dict[str, Any]] = {
     "devon_rex": {"typical_kg": 3.5, "range_kg": (2.5, 4.5), "breed_label": "Devon Rex"},
     "cornish_rex": {"typical_kg": 3.5, "range_kg": (2.5, 4.5), "breed_label": "Cornish Rex"},
     "burmese": {"typical_kg": 4.5, "range_kg": (3.5, 5.5), "breed_label": "Burmese"},
-    "exotic_shorthair": {"typical_kg": 4.8, "range_kg": (3.5, 6.0), "breed_label": "Exotic Shorthair"},
+    "exotic_shorthair": {"typical_kg": 4.8, "range_kg": (3.6, 5.8), "breed_label": "Exotic Shorthair"},
     "american_shorthair": {"typical_kg": 5.0, "range_kg": (3.5, 6.8), "breed_label": "American Shorthair"},
     "himalayan": {"typical_kg": 4.5, "range_kg": (3.2, 5.5), "breed_label": "Himalayan"},
     "chartreux": {"typical_kg": 5.2, "range_kg": (3.5, 7.0), "breed_label": "Chartreux"},
@@ -109,35 +115,65 @@ BREED_TYPICAL_WEIGHTS: dict[str, dict[str, Any]] = {
     "bombay": {"typical_kg": 4.2, "range_kg": (3.0, 5.0), "breed_label": "Bombay"},
     "balinese": {"typical_kg": 4.0, "range_kg": (2.5, 5.0), "breed_label": "Balinese"},
     "munchkin": {"typical_kg": 3.4, "range_kg": (2.2, 4.0), "breed_label": "Munchkin"},
+    # 15 Catalog Dog Breeds + secondary aliases
+    "french_bulldog": {"typical_kg": 10.5, "range_kg": (7.3, 12.7), "breed_label": "French Bulldog"},
+    "frenchie": {"typical_kg": 10.5, "range_kg": (7.3, 12.7), "breed_label": "French Bulldog"},
+    "labrador": {"typical_kg": 32.0, "range_kg": (25.0, 36.0), "breed_label": "Labrador Retriever"},
+    "labrador_retriever": {"typical_kg": 32.0, "range_kg": (25.0, 36.0), "breed_label": "Labrador Retriever"},
+    "golden_retriever": {"typical_kg": 30.0, "range_kg": (25.0, 34.0), "breed_label": "Golden Retriever"},
+    "german_shepherd": {"typical_kg": 34.0, "range_kg": (23.0, 41.0), "breed_label": "German Shepherd"},
+    "dachshund": {"typical_kg": 9.5, "range_kg": (7.3, 14.5), "breed_label": "Dachshund"},
+    "poodle": {"typical_kg": 23.0, "range_kg": (18.0, 32.0), "breed_label": "Poodle"},
+    "standard_poodle": {"typical_kg": 23.0, "range_kg": (18.0, 32.0), "breed_label": "Poodle"},
+    "miniature_poodle": {"typical_kg": 6.8, "range_kg": (5.0, 8.5), "breed_label": "Miniature Poodle"},
+    "toy_poodle": {"typical_kg": 3.2, "range_kg": (2.5, 4.5), "breed_label": "Toy Poodle"},
+    "beagle": {"typical_kg": 11.0, "range_kg": (9.0, 13.6), "breed_label": "Beagle"},
+    "rottweiler": {"typical_kg": 48.0, "range_kg": (36.0, 61.0), "breed_label": "Rottweiler"},
+    "german_shorthaired_pointer": {"typical_kg": 26.0, "range_kg": (20.0, 32.0), "breed_label": "German Shorthaired Pointer"},
+    "bulldog": {"typical_kg": 21.5, "range_kg": (18.0, 25.0), "breed_label": "Bulldog"},
+    "english_bulldog": {"typical_kg": 21.5, "range_kg": (18.0, 25.0), "breed_label": "Bulldog"},
+    "cane_corso": {"typical_kg": 47.0, "range_kg": (40.0, 54.0), "breed_label": "Cane Corso"},
+    "cavalier_king_charles": {"typical_kg": 7.0, "range_kg": (5.9, 8.2), "breed_label": "Cavalier King Charles"},
+    "cavalier": {"typical_kg": 7.0, "range_kg": (5.9, 8.2), "breed_label": "Cavalier King Charles"},
+    "yorkshire_terrier": {"typical_kg": 2.8, "range_kg": (1.8, 3.2), "breed_label": "Yorkshire Terrier"},
+    "yorkie": {"typical_kg": 2.8, "range_kg": (1.8, 3.2), "breed_label": "Yorkshire Terrier"},
+    "australian_shepherd": {"typical_kg": 24.0, "range_kg": (18.0, 29.5), "breed_label": "Australian Shepherd"},
+    "doberman": {"typical_kg": 36.0, "range_kg": (27.0, 45.0), "breed_label": "Doberman"},
+    "doberman_pinscher": {"typical_kg": 36.0, "range_kg": (27.0, 45.0), "breed_label": "Doberman"},
     "chihuahua": {"typical_kg": 2.5, "range_kg": (1.5, 3.0), "breed_label": "Chihuahua"},
-    "yorkshire_terrier": {"typical_kg": 3.2, "range_kg": (2.0, 3.5), "breed_label": "Yorkshire Terrier"},
-    "yorkie": {"typical_kg": 3.2, "range_kg": (2.0, 3.5), "breed_label": "Yorkshire Terrier"},
     "pomeranian": {"typical_kg": 2.8, "range_kg": (1.9, 3.5), "breed_label": "Pomeranian"},
     "maltese": {"typical_kg": 3.5, "range_kg": (3.0, 4.0), "breed_label": "Maltese"},
-    "toy_poodle": {"typical_kg": 3.5, "range_kg": (2.5, 4.5), "breed_label": "Toy Poodle"},
     "papillon": {"typical_kg": 4.0, "range_kg": (3.2, 4.5), "breed_label": "Papillon"},
     "havanese": {"typical_kg": 5.0, "range_kg": (3.5, 6.5), "breed_label": "Havanese"},
     "bichon_frise": {"typical_kg": 5.5, "range_kg": (4.0, 7.0), "breed_label": "Bichon Frise"},
     "pekingese": {"typical_kg": 5.5, "range_kg": (3.5, 6.5), "breed_label": "Pekingese"},
     "italian_greyhound": {"typical_kg": 4.5, "range_kg": (3.5, 5.5), "breed_label": "Italian Greyhound"},
     "jack_russell": {"typical_kg": 6.5, "range_kg": (5.0, 8.0), "breed_label": "Jack Russell Terrier"},
-    "miniature_poodle": {"typical_kg": 6.8, "range_kg": (5.0, 8.5), "breed_label": "Miniature Poodle"},
-    "poodle": {"typical_kg": 6.8, "range_kg": (5.0, 8.5), "breed_label": "Poodle"},
     "miniature_schnauzer": {"typical_kg": 7.0, "range_kg": (5.4, 9.1), "breed_label": "Miniature Schnauzer"},
     "schnauzer": {"typical_kg": 7.0, "range_kg": (5.4, 9.1), "breed_label": "Miniature Schnauzer"},
-    "cavalier": {"typical_kg": 7.0, "range_kg": (5.9, 8.2), "breed_label": "Cavalier King Charles"},
     "westie": {"typical_kg": 7.5, "range_kg": (6.0, 9.0), "breed_label": "West Highland Terrier"},
     "pug": {"typical_kg": 7.5, "range_kg": (6.3, 8.1), "breed_label": "Pug"},
     "shih_tzu": {"typical_kg": 6.0, "range_kg": (4.0, 7.5), "breed_label": "Shih Tzu"},
     "boston_terrier": {"typical_kg": 8.0, "range_kg": (5.5, 11.0), "breed_label": "Boston Terrier"},
-    "dachshund": {"typical_kg": 9.0, "range_kg": (7.0, 14.0), "breed_label": "Dachshund"},
     "shiba_inu": {"typical_kg": 9.5, "range_kg": (8.0, 11.0), "breed_label": "Shiba Inu"},
-    "beagle": {"typical_kg": 10.5, "range_kg": (9.0, 11.5), "breed_label": "Beagle"},
-    "french_bulldog": {"typical_kg": 11.0, "range_kg": (8.0, 13.0), "breed_label": "French Bulldog"},
-    "frenchie": {"typical_kg": 11.0, "range_kg": (8.0, 13.0), "breed_label": "French Bulldog"},
     "cocker_spaniel": {"typical_kg": 11.5, "range_kg": (9.0, 14.0), "breed_label": "Cocker Spaniel"},
     "corgi": {"typical_kg": 12.0, "range_kg": (10.0, 14.0), "breed_label": "Pembroke Welsh Corgi"},
+    "husky": {"typical_kg": 23.0, "range_kg": (16.0, 27.0), "breed_label": "Siberian Husky"},
+    "siberian_husky": {"typical_kg": 23.0, "range_kg": (16.0, 27.0), "breed_label": "Siberian Husky"},
+    "boxer": {"typical_kg": 29.0, "range_kg": (25.0, 32.0), "breed_label": "Boxer"},
+    "great_dane": {"typical_kg": 60.0, "range_kg": (50.0, 79.0), "breed_label": "Great Dane"},
 }
+
+DOG_BREED_SLUGS: frozenset[str] = frozenset({
+    "french_bulldog", "frenchie", "labrador", "labrador_retriever", "golden_retriever",
+    "german_shepherd", "dachshund", "poodle", "standard_poodle", "miniature_poodle", "toy_poodle",
+    "beagle", "rottweiler", "german_shorthaired_pointer", "bulldog", "english_bulldog",
+    "cane_corso", "cavalier_king_charles", "cavalier", "yorkshire_terrier", "yorkie",
+    "australian_shepherd", "doberman", "doberman_pinscher", "chihuahua", "pomeranian", "maltese",
+    "papillon", "havanese", "bichon_frise", "pekingese", "italian_greyhound", "jack_russell",
+    "miniature_schnauzer", "schnauzer", "westie", "pug", "shih_tzu", "boston_terrier",
+    "shiba_inu", "cocker_spaniel", "corgi", "husky", "siberian_husky", "boxer", "great_dane",
+})
 
 # Golden Plate 1 Coordinates (from Scottish Fold reference 3MF)
 URN_PLATE_X = 168.050335
@@ -424,6 +460,28 @@ def decimate_records(records: np.ndarray, max_tris: int = 45000) -> np.ndarray:
     return records[::step].copy()
 
 
+def _detect_blank_base_tris(
+    blank_records: np.ndarray,
+    header_meta: dict[str, Any] | None = None,
+) -> int:
+    """Return the trailing base triangle count (`3684056` upgraded, `3679726` legacy, or header value), or `0`."""
+    n_tot = len(blank_records)
+    meta = header_meta or {}
+    h_base = int(meta.get("base_tris", 0) or 0)
+    if 0 < h_base < n_tot:
+        return h_base
+    h_body = int(meta.get("body_tris", 0) or 0)
+    if 0 < h_body < n_tot:
+        return n_tot - h_body
+    for bt in KNOWN_BASE_TRIS:
+        if n_tot > bt + 100:
+            sample_z = blank_records["v"][-bt : -bt + 64, :, 2]
+            urn_z_max = float(blank_records["v"][:64, :, 2].max())
+            if float(sample_z.max()) < max(20.0, 0.35 * urn_z_max):
+                return bt
+    return 0
+
+
 # ---------------------------------------------------------------- Symmetry Detection
 def _cluster_ear_tips(top: np.ndarray) -> np.ndarray | None:
     """Locate the two highest XY cluster extrema (ear tips) from top vertices."""
@@ -447,11 +505,9 @@ def detect_text_azimuth_deg(
 ) -> float:
     """Determine the front-of-base text azimuth (degrees) directly under the pet's face."""
     meta = header_meta or {}
-    body_tris = int(meta.get("body_tris", 0))
-    if 0 < body_tris < len(blank_records):
-        body_rec = blank_records[:body_tris]
-    elif len(blank_records) > DEFAULT_BASE_TRIS:
-        body_rec = blank_records[: len(blank_records) - DEFAULT_BASE_TRIS]
+    n_base = _detect_blank_base_tris(blank_records, meta)
+    if 0 < n_base < len(blank_records):
+        body_rec = blank_records[: len(blank_records) - n_base]
     else:
         body_rec = blank_records
 
@@ -624,11 +680,15 @@ def compute_text_and_plate_transforms(
     }
 
 
-def measure_base_geometry(blank_records: np.ndarray) -> tuple[float, float, float]:
+def measure_base_geometry(
+    blank_records: np.ndarray,
+    header_meta: dict[str, Any] | None = None,
+) -> tuple[float, float, float]:
     """Measure `(base_radius_mm, base_mid_z_mm, urn_height_mm)` dynamically for any blank scale."""
-    if len(blank_records) > DEFAULT_BASE_TRIS:
-        base_first_v = blank_records["v"][-DEFAULT_BASE_TRIS:, 0, :]
-        body_v = blank_records["v"][: len(blank_records) - DEFAULT_BASE_TRIS].reshape(-1, 3)
+    n_base = _detect_blank_base_tris(blank_records, header_meta)
+    if 0 < n_base < len(blank_records) and n_base in KNOWN_BASE_TRIS:
+        base_first_v = blank_records["v"][-n_base:, 0, :]
+        body_v = blank_records["v"][: len(blank_records) - n_base].reshape(-1, 3)
         z_min = float(base_first_v[:, 2].min())
         z_max = float(body_v[:, 2].max())
         urn_height_mm = z_max - z_min
@@ -733,9 +793,9 @@ def lookup_breed_typical_weight(breed_id_or_name: str) -> dict[str, Any]:
     slug = re.sub(r"[^a-z0-9]+", "_", raw.lower()).strip("_")
 
     spec = BREED_TYPICAL_WEIGHTS.get(slug)
-    if spec is None:
-        for key, candidate in BREED_TYPICAL_WEIGHTS.items():
-            if key != "cat" and (key in slug or slug in key) and len(slug) >= 3:
+    if spec is None and len(slug) >= 3:
+        for key, candidate in sorted(BREED_TYPICAL_WEIGHTS.items(), key=lambda kv: len(kv[0]), reverse=True):
+            if key != "cat" and (key in slug or slug in key):
                 spec = candidate
                 break
     if spec is None:
@@ -763,13 +823,15 @@ def measure_useful_ash_capacity_ml(
     blank_records: np.ndarray,
     header_meta: dict[str, Any] | None = None,
 ) -> float:
-    """Measure the exact useful ash chamber capacity (mL = cm^3) from the 3D hollowed body mesh or `BLANKv1` header."""
+    """Measure the exact useful ash chamber capacity (mL = cm^3) from `BLANKv1` header or 3D body mesh."""
     meta = header_meta or {}
-    body_tris = int(meta.get("body_tris", 0))
-    if 0 < body_tris <= len(blank_records):
-        body_rec = blank_records[:body_tris]
-    elif len(blank_records) > DEFAULT_BASE_TRIS:
-        body_rec = blank_records[: len(blank_records) - DEFAULT_BASE_TRIS]
+    hdr_cap = float(meta.get("cap_ml", 0.0) or 0.0)
+    if math.isfinite(hdr_cap) and hdr_cap > 5.0:
+        return round(hdr_cap, 1)
+
+    n_base = _detect_blank_base_tris(blank_records, meta)
+    if 0 < n_base < len(blank_records):
+        body_rec = blank_records[: len(blank_records) - n_base]
     else:
         body_rec = blank_records
 
@@ -785,10 +847,6 @@ def measure_useful_ash_capacity_ml(
         measured_cavity_ml = float(csum.max() - csum[-1])
         if measured_cavity_ml > 15.0:
             return round(measured_cavity_ml, 1)
-
-    hdr_cap = float(meta.get("cap_ml", 0.0) or 0.0)
-    if math.isfinite(hdr_cap) and hdr_cap > 5.0:
-        return round(hdr_cap, 1)
 
     if len(body_rec) > 0:
         total_signed = abs(float(sv.sum()))
@@ -858,24 +916,29 @@ def format_export_3mf_filename(breed_prefix: str, weight_kg: float, capacity_ml:
 
 
 _SHARED_BASE_LOCK = threading.Lock()
-_SHARED_BASE_CACHE: dict[str, Any] | None = None
+_SHARED_BASE_CACHES: dict[int, dict[str, Any]] = {}
 
 
 def _get_or_build_shared_base_template(base_records: np.ndarray) -> dict[str, Any]:
-    """Return or initialize the shared `Base with Screw2.stl` (`3,679,726` tris) pre-compressed template."""
-    global _SHARED_BASE_CACHE
+    """Return or initialize the shared `Base with Screw2.stl` pre-compressed template keyed by tri count."""
+    n_b = int(len(base_records))
     with _SHARED_BASE_LOCK:
-        if _SHARED_BASE_CACHE is not None:
-            return _SHARED_BASE_CACHE
+        cached = _SHARED_BASE_CACHES.get(n_b)
+        if cached is not None:
+            return cached
 
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        npz_path = CACHE_DIR / "shared_base_v2.npz"
-        zbin_path = CACHE_DIR / "shared_base_tris_v1.zbin"
+        if n_b == LEGACY_BASE_TRIS and (CACHE_DIR / "shared_base_v2.npz").is_file() and (CACHE_DIR / "shared_base_tris_v1.zbin").is_file():
+            npz_path = CACHE_DIR / "shared_base_v2.npz"
+            zbin_path = CACHE_DIR / "shared_base_tris_v1.zbin"
+        else:
+            npz_path = CACHE_DIR / f"shared_base_v3_{n_b}.npz"
+            zbin_path = CACHE_DIR / f"shared_base_tris_v3_{n_b}.zbin"
 
         if npz_path.is_file() and zbin_path.is_file():
             try:
                 with np.load(npz_path) as data:
-                    _SHARED_BASE_CACHE = {
+                    cached = {
                         "base_uniq_v": data["base_uniq_v"],
                         "base_v_rows": data["base_v_rows"],
                         "base_z_uniq": data["base_z_uniq"],
@@ -885,7 +948,8 @@ def _get_or_build_shared_base_template(base_records: np.ndarray) -> dict[str, An
                         "base_tri_uncomp_len": int(data["base_tri_uncomp_len"]),
                         "base_tri_comp_bytes": zbin_path.read_bytes(),
                     }
-                return _SHARED_BASE_CACHE
+                _SHARED_BASE_CACHES[n_b] = cached
+                return cached
             except Exception:
                 pass
 
@@ -903,7 +967,7 @@ def _get_or_build_shared_base_template(base_records: np.ndarray) -> dict[str, An
             dtype=np.uint8,
         ).reshape(len(base_uniq_v), 66).copy()
 
-        if zbin_path.is_file() and (CACHE_DIR / "shared_base_v1.npz").is_file():
+        if n_b == LEGACY_BASE_TRIS and zbin_path.is_file() and (CACHE_DIR / "shared_base_v1.npz").is_file():
             with np.load(CACHE_DIR / "shared_base_v1.npz") as old_d:
                 base_tri_crc = int(old_d["base_tri_crc"])
                 base_tri_uncomp_len = int(old_d["base_tri_uncomp_len"])
@@ -934,7 +998,7 @@ def _get_or_build_shared_base_template(base_records: np.ndarray) -> dict[str, An
         except OSError:
             pass
 
-        _SHARED_BASE_CACHE = {
+        cached = {
             "base_uniq_v": base_uniq_v,
             "base_v_rows": base_v_rows,
             "base_z_uniq": base_z_uniq,
@@ -944,13 +1008,15 @@ def _get_or_build_shared_base_template(base_records: np.ndarray) -> dict[str, An
             "base_tri_uncomp_len": int(base_tri_uncomp_len),
             "base_tri_comp_bytes": base_tri_comp_bytes,
         }
-        return _SHARED_BASE_CACHE
+        _SHARED_BASE_CACHES[n_b] = cached
+        return cached
 
 
 def build_compressed_blank_object3(
     blank_records: np.ndarray,
     scale_factor: float = 1.0,
     pre_dedup_body: dict[str, Any] | None = None,
+    n_base_tris: int | None = None,
 ) -> tuple[bytes, int, int, tuple[float, float, float], float]:
     """Build `<object id="3">...</object>` as a pre-compressed raw DEFLATE stream (`Z_SYNC_FLUSH`).
 
@@ -959,9 +1025,10 @@ def build_compressed_blank_object3(
     """
     s = float(scale_factor)
     n_total = len(blank_records)
-    if n_total > DEFAULT_BASE_TRIS:
-        n_body = n_total - DEFAULT_BASE_TRIS
-        shared = _get_or_build_shared_base_template(blank_records[-DEFAULT_BASE_TRIS:])
+    det_base = int(n_base_tris) if n_base_tris is not None else _detect_blank_base_tris(blank_records)
+    if 0 < det_base < n_total and det_base in KNOWN_BASE_TRIS:
+        n_body = n_total - det_base
+        shared = _get_or_build_shared_base_template(blank_records[-det_base:])
 
         if pre_dedup_body is not None:
             uniq_body_v0 = pre_dedup_body["uniq_body_v0"]
@@ -1559,7 +1626,8 @@ def _slugify_breed(stem: str) -> tuple[str, str]:
     """Convert `<Breed>_Complete_Blank` into `(breed_id, display_label)`."""
     raw = re.sub(r"_Complete_Blank$", "", stem, flags=re.IGNORECASE)
     breed_id = re.sub(r"[^a-z0-9]+", "_", raw.lower()).strip("_") or "custom_urn"
-    label = raw.replace("_", " ").strip() + " Cat Urn"
+    species = "Dog Urn" if (breed_id in DOG_BREED_SLUGS or "dog" in breed_id.split("_")) else "Cat Urn"
+    label = f"{raw.replace('_', ' ').strip()} {species}"
     return breed_id, label
 
 
@@ -1602,11 +1670,14 @@ class Bambu3mfEngine:
             try:
                 cat = self.scan_catalog()
                 for item in cat:
-                    if item["totalTris"] > DEFAULT_BASE_TRIS:
-                        p = Path(item["blankPath"])
+                    p = Path(item["blankPath"])
+                    head_b, n_tot = read_stl_header(p)
+                    hdr = parse_blank_header(head_b)
+                    n_base = int(hdr.get("base_tris", DEFAULT_BASE_TRIS) or DEFAULT_BASE_TRIS)
+                    if n_base in KNOWN_BASE_TRIS and n_tot > n_base:
                         with open(p, "rb") as f:
-                            f.seek(84 + (item["totalTris"] - DEFAULT_BASE_TRIS) * 50)
-                            base_rec = np.fromfile(f, dtype=STL_DTYPE, count=DEFAULT_BASE_TRIS)
+                            f.seek(84 + (n_tot - n_base) * 50)
+                            base_rec = np.fromfile(f, dtype=STL_DTYPE, count=n_base)
                         _get_or_build_shared_base_template(base_rec)
                         break
             except Exception:
@@ -1757,9 +1828,10 @@ class Bambu3mfEngine:
             breed_lookup_name = breed_id
 
         unscaled_cap_ml = measure_useful_ash_capacity_ml(blank_rec, hdr_meta)
-        base_r, base_mid_z, urn_h = measure_base_geometry(blank_rec)
+        n_base_tris = _detect_blank_base_tris(blank_rec, hdr_meta)
+        base_r, base_mid_z, urn_h = measure_base_geometry(blank_rec, hdr_meta)
         face_deg = detect_text_azimuth_deg(blank_rec, hdr_meta, base_radius_mm=base_r)
-        if len(blank_rec) > DEFAULT_BASE_TRIS and abs(base_r - DEFAULT_BASE_RADIUS_MM) < 0.2:
+        if n_base_tris in KNOWN_BASE_TRIS and 0 < n_base_tris < len(blank_rec) and abs(base_r - DEFAULT_BASE_RADIUS_MM) < 0.2:
             b_center = (128.0, 128.0, 0.5 * urn_h)
         else:
             bv = blank_rec["v"].reshape(-1, 3)
@@ -1780,6 +1852,7 @@ class Bambu3mfEngine:
             "breed_id": breed_id,
             "breed_lookup_name": breed_lookup_name,
             "unscaled_capacity_ml": unscaled_cap_ml,
+            "n_base_tris": n_base_tris,
             "cache_tag": cache_tag,
             "blank_filename": blank_name,
             "lid_filename": lid_name,
@@ -1838,9 +1911,10 @@ class Bambu3mfEngine:
 
                 if loaded_tuple is None:
                     blank_rec = entry["blank_records"]
-                    if entry.get("pre_dedup_body") is None and len(blank_rec) > DEFAULT_BASE_TRIS:
-                        shared = _get_or_build_shared_base_template(blank_rec[-DEFAULT_BASE_TRIS:])
-                        n_body = len(blank_rec) - DEFAULT_BASE_TRIS
+                    n_base_tris = int(entry.get("n_base_tris", 0) or _detect_blank_base_tris(blank_rec))
+                    if entry.get("pre_dedup_body") is None and 0 < n_base_tris < len(blank_rec) and n_base_tris in KNOWN_BASE_TRIS:
+                        shared = _get_or_build_shared_base_template(blank_rec[-n_base_tris:])
+                        n_body = len(blank_rec) - n_base_tris
                         body_v_raw = np.ascontiguousarray(blank_rec["v"][:n_body].reshape(-1, 3), dtype=np.float32).copy()
                         z_max0 = float(body_v_raw[:, 2].max())
                         body_v_raw[:, 0] -= 128.0
@@ -1868,6 +1942,7 @@ class Bambu3mfEngine:
                         blank_rec,
                         scale_factor=s,
                         pre_dedup_body=entry.get("pre_dedup_body"),
+                        n_base_tris=n_base_tris,
                     )
                     loaded_tuple = ((comp, crc, ulen), b_center)
                     if cache_tag:
