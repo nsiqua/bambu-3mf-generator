@@ -80,11 +80,61 @@ class TestBambu3mfCore(unittest.TestCase):
         self.assertEqual(parsed["base_tris"], 3679726)
 
     def test_text_normalization_and_validation(self) -> None:
+        self.assertEqual(bambu_3mf.MAX_TEXT_CHARS, 30)
         self.assertEqual(bambu_3mf.normalize_sample_text("  Cleo  "), "Cleo")
+        self.assertEqual(bambu_3mf.normalize_sample_text("A" * 30), "A" * 30)
         with self.assertRaises(bambu_3mf.Bambu3mfError):
             bambu_3mf.normalize_sample_text("   ")
         with self.assertRaises(bambu_3mf.Bambu3mfError):
-            bambu_3mf.normalize_sample_text("A" * 30)
+            bambu_3mf.normalize_sample_text("A" * 31)
+
+    def test_thirty_char_curved_text_autofits_front_arc_at_all_scales(self) -> None:
+        long_text = "Forever In Our Hearts Charlie!"  # 30 chars
+        verts, tris = bambu_3mf.build_curved_text_shape_mesh(
+            text="W" * 30,
+            font_size_mm=12.0,
+            thickness_mm=2.0,
+            embed_depth_mm=0.0,
+            base_radius_mm=22.0,
+        )
+        self.assertGreater(len(verts), 100)
+        self.assertGreater(len(tris), 200)
+        # Radial wrapping around cylinder center (0, -22.0) in XZ plane
+        angles = np.arctan2(verts[:, 0], verts[:, 2] + 22.0)
+        self.assertLessEqual(float(np.max(np.abs(angles))), math.radians(150.0) * 0.5 + 0.05)
+        radii = np.hypot(verts[:, 0], verts[:, 2] + 22.0)
+        self.assertGreaterEqual(float(radii.min()), 22.0 - 2.05)
+        self.assertLessEqual(float(radii.max()), 22.0 + 0.25)
+
+        for sc in (0.45, 1.0):
+            archive_bytes, meta = bambu_3mf.generate_bambu_3mf_from_records(
+                blank_records=self.blank_rec,
+                lid_records=self.lid_rec,
+                blank_filename="TestCat_Complete_Blank.stl",
+                lid_filename="TestCat_Lid.stl",
+                sample_text=long_text,
+                face_deg=-38.848,
+                scale_factor=sc,
+            )
+            self.assertLess(meta["font_size_mm"], 12.0)
+            self.assertGreater(meta["font_size_mm"], 0.5)
+            with zipfile.ZipFile(io.BytesIO(archive_bytes)) as zf:
+                ms_root = ET.fromstring(zf.read("Metadata/model_settings.config").decode("utf-8"))
+                ti = ms_root.find(".//part[@id='4']/text_info")
+                self.assertIsNotNone(ti)
+                assert ti is not None
+                self.assertEqual(ti.attrib.get("text"), long_text)
+                self.assertEqual(ti.attrib.get("font_size"), f"{meta['font_size_mm']:g}")
+
+            prev_bytes, prev_meta = bambu_3mf.build_preview_stl_from_records(
+                blank_records=self.blank_rec,
+                lid_records=self.lid_rec,
+                sample_text=long_text,
+                face_deg=-38.848,
+                scale_factor=sc,
+            )
+            self.assertGreater(len(prev_bytes), 84)
+            self.assertEqual(prev_meta["font_size_mm"], meta["font_size_mm"])
 
     def test_curved_text_shape_geometry_matches_golden_cleo_reference(self) -> None:
         verts, tris = bambu_3mf.build_curved_text_shape_mesh(
@@ -342,6 +392,7 @@ class TestBambu3mfServerApi(unittest.TestCase):
         self.assertEqual(code, 200)
         st = json.loads(raw.decode("utf-8"))
         self.assertTrue(st["ready"])
+        self.assertEqual(st["defaults"]["maxTextChars"], 30)
 
         code, _, raw_cat = self._request("GET", "/api/catalog")
         self.assertEqual(code, 200)

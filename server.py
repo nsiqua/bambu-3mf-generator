@@ -81,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
                     "uploadedLid": eng.uploaded_lid[0] if eng.uploaded_lid else None,
                     "defaults": {
                         "sampleText": core.DEFAULT_SAMPLE_TEXT,
+                        "maxTextChars": core.MAX_TEXT_CHARS,
                         "fontName": core.DEFAULT_FONT_NAME,
                         "fontSizeMm": core.DEFAULT_FONT_SIZE_MM,
                         "thicknessMm": core.DEFAULT_THICKNESS_MM,

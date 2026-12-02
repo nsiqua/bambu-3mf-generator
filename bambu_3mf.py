@@ -62,7 +62,8 @@ DEFAULT_BASE_HEIGHT_MM = 11.8025
 DEFAULT_BASE_TRIS = 3684056
 LEGACY_BASE_TRIS = 3679726
 KNOWN_BASE_TRIS: tuple[int, ...] = (DEFAULT_BASE_TRIS, LEGACY_BASE_TRIS)
-MAX_TEXT_CHARS = 20
+MAX_TEXT_CHARS = 30
+MAX_FRONT_ARC_RAD = math.radians(150.0)
 DEFLATE_LEVEL = 6
 PARALLEL_WORKERS = min(8, max(2, os.cpu_count() or 4))
 
@@ -572,6 +573,18 @@ def _build_2d_text_polygons(text: str, font_size_mm: float = DEFAULT_FONT_SIZE_M
     return [p - center_xy for p in polys]
 
 
+def _fit_font_size_to_front_arc(clean_text: str, font_size_mm: float, base_radius_mm: float) -> float:
+    """Proportionally scale `font_size_mm` down when needed so `clean_text` fits within `MAX_FRONT_ARC_RAD`."""
+    f = float(font_size_mm)
+    polys = _build_2d_text_polygons(clean_text, font_size_mm=f)
+    all_pts = np.vstack(polys)
+    span_x = float(all_pts[:, 0].max() - all_pts[:, 0].min())
+    max_arc_mm = MAX_FRONT_ARC_RAD * float(base_radius_mm)
+    if max_arc_mm > 0 and span_x > max_arc_mm:
+        return max(0.6, math.floor(f * (max_arc_mm / span_x) * 100.0) / 100.0)
+    return f
+
+
 def build_curved_text_shape_mesh(
     text: str,
     font_size_mm: float = DEFAULT_FONT_SIZE_MM,
@@ -581,32 +594,35 @@ def build_curved_text_shape_mesh(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Build the curved 3D `text_shape` mesh `(verts, tris)` in Bambu Studio's local text_shape frame."""
     clean_text = normalize_sample_text(text)
-    if not math.isfinite(font_size_mm) or font_size_mm <= 1.0 or font_size_mm > 25.0:
-        raise Bambu3mfError("Font size must be between 1.0 mm and 25.0 mm.")
+    if not math.isfinite(font_size_mm) or font_size_mm <= 0.5 or font_size_mm > 25.0:
+        raise Bambu3mfError("Font size must be between 0.5 mm and 25.0 mm.")
     if not math.isfinite(thickness_mm) or thickness_mm <= 0.1 or thickness_mm > 15.0:
         raise Bambu3mfError("Thickness must be between 0.1 mm and 15.0 mm.")
     if not math.isfinite(embed_depth_mm) or embed_depth_mm < -10.0 or embed_depth_mm > 10.0:
         raise Bambu3mfError("Embedded depth must be between -10.0 mm and 10.0 mm.")
 
-    polys = _build_2d_text_polygons(clean_text, font_size_mm=font_size_mm)
+    eff_font = _fit_font_size_to_front_arc(clean_text, font_size_mm, base_radius_mm)
+    polys = _build_2d_text_polygons(clean_text, font_size_mm=eff_font)
+    refine_len = min(0.35, max(0.12, eff_font * 0.05))
     solid = (
         m3d.CrossSection(polys, m3d.FillRule.NonZero)
         .extrude(float(thickness_mm))
-        .refine_to_length(0.35)
+        .refine_to_length(refine_len)
     )
 
-    r_sq = float(base_radius_mm) ** 2
+    r_base = float(base_radius_mm)
     z_front = 0.10 - float(embed_depth_mm)
 
     def _wrap_local(v: np.ndarray) -> np.ndarray:
         x = v[:, 0]
         y = v[:, 1]
         t = v[:, 2]
-        dz_curve = np.sqrt(np.maximum(r_sq - x * x, 0.0)) - float(base_radius_mm)
+        theta = x / r_base
+        rad = r_base + (t - float(thickness_mm) + z_front)
         out = np.empty_like(v)
-        out[:, 0] = x
+        out[:, 0] = rad * np.sin(theta)
         out[:, 1] = y
-        out[:, 2] = (t - float(thickness_mm) + z_front) + dz_curve
+        out[:, 2] = rad * np.cos(theta) - r_base
         return out
 
     curved = solid.warp_batch(_wrap_local)
@@ -1361,7 +1377,9 @@ def generate_bambu_3mf_from_records(
     base_radius_mm = float(base_r0) * s
     base_mid_z_mm = float(base_mid_z0) * s
     urn_height_mm = float(urn_h0) * s
-    eff_font_size_mm = _effective_font_size_for_scale(font_size_mm, s)
+    eff_font_size_mm = _fit_font_size_to_front_arc(
+        clean_text, _effective_font_size_for_scale(font_size_mm, s), base_radius_mm
+    )
 
     if cached_lid_model_xml is not None and cached_lid_center is not None and abs(s - 1.0) < 1e-5:
         lid_model_xml = cached_lid_model_xml
@@ -1542,7 +1560,9 @@ def build_preview_stl_from_records(
     base_radius_mm = float(base_r0) * s
     base_mid_z_mm = float(base_mid_z0) * s
     urn_height_mm = float(urn_h0) * s
-    eff_font_size_mm = _effective_font_size_for_scale(font_size_mm, s)
+    eff_font_size_mm = _fit_font_size_to_front_arc(
+        clean_text, _effective_font_size_for_scale(font_size_mm, s), base_radius_mm
+    )
 
     urn_prev = decimated_blank.copy() if decimated_blank is not None else decimate_records(blank_records, max_tris=45000)
     if blank_center_override is not None:
